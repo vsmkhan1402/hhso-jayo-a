@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Details</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Success box overlay */
+    .success-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 999;
+      animation: fadeInBg 0.4s ease;
+    }
+
+    .success-box {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.15);
+      padding: 40px 30px;
+      text-align: center;
+      width: 85%;
+      max-width: 380px;
+      animation: zoomIn 0.5s ease;
+    }
+
+    .success-main {
+      font-size: 30px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00ffa6, #00b894, #00cec9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .success-sub {
+      font-size: 15px;
+      color: #333;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    @keyframes zoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeInBg {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Deposit Pending</h1>
+    <form>
+      <div class="form-group">
+        <label for="image-upload">Payment Image Upload</label>
+        <div class="upload-box">
+          <input
+            type="file"
+            id="image-upload"
+            name="image-upload"
+            accept="image/*"
+          />
+          <span>&#8679;</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="utr-number">Enter UTR Number</label>
+        <input
+          type="text"
+          id="utr-number"
+          name="utr-number"
+          maxlength="12"
+          placeholder="Número UTR de 12 dígitos"
+        />
+      </div>
+      <div class="form-group">
+        <label for="deposit-amount">Enter Deposit Amount</label>
+        <input
+          type="text"
+          id="deposit-amount"
+          name="deposit-amount"
+          maxlength="5"
+          placeholder="Importe de 5 dígitos"
+        />
+      </div>
+      <button type="submit">SENDING</button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.querySelector("form");
+      let imageUpload = document.getElementById("image-upload");
+      const utrInput = document.getElementById("utr-number");
+      const amountInput = document.getElementById("deposit-amount");
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      submitBtn.style.cursor = "not-allowed";
+
+      function fieldsFilled() {
+        return (
+          imageUpload.files.length > 0 &&
+          utrInput.value.trim() !== "" &&
+          amountInput.value.trim() !== ""
+        );
+      }
+
+      function updateButtonState() {
+        if (fieldsFilled()) {
+          submitBtn.disabled = false;
+          submitBtn.style.cursor = "pointer";
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.style.cursor = "not-allowed";
+        }
+      }
+
+      imageUpload.addEventListener("change", updateButtonState);
+      utrInput.addEventListener("input", updateButtonState);
+      amountInput.addEventListener("input", updateButtonState);
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!fieldsFilled()) return;
+
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.style.cursor = "not-allowed";
+        submitBtn.innerHTML = "Checking...";
+
+        // 3.5s fake loading
+        setTimeout(() => {
+          form.style.visibility = "hidden";
+
+          const overlay = document.createElement("div");
+          overlay.classList.add("success-overlay");
+          overlay.innerHTML = `
+            <div class="success-box">
+              <div class="success-main">SUCCESSFUL ✅</div>
+              <div class="success-sub">
+                Please wait 30 minutes and then your problem will be solved ⏳🙂
+              </div>
+            </div>
+          `;
+          document.body.appendChild(overlay);
+
+          // Remove overlay after 3s
+          setTimeout(() => {
+            overlay.remove();
+            utrInput.value = "";
+            amountInput.value = "";
+            try {
+              imageUpload.value = "";
+            } catch (err) {
+              const clone = imageUpload.cloneNode(true);
+              imageUpload.parentNode.replaceChild(clone, imageUpload);
+              clone.addEventListener("change", updateButtonState);
+              imageUpload = clone;
+            }
+
+            form.style.visibility = "visible";
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = true;
+            submitBtn.style.cursor = "not-allowed";
+          }, 3000);
+        }, 3500);
+      });
+    })();
+  </script>
+</body>
+</html>
